@@ -120,7 +120,7 @@ select:focus,input:focus{border-color:#1a73e8}
 </div>
 
 <script>
-const URL = 'https://script.google.com/macros/s/AKfycbwuxIoUlsi-NSBtS-XShPWUh8FanbMSEOeBrXfVoSoGPtT6tzzHs_FlIi4Ku_LA83HquQ/exec';
+const URL = 'https://script.google.com/macros/s/AKfycbxQy7B8nlVe21L1SZG1zoXcMDA3LeVfSGwQWpxbowQ4VkUbeM4IMCX0vG7dAPAwx0pwVg/exec';
 
 const STRUCTURE = {
   "credit card income": ["BM credit card","NB credit card","NB installments","loans","Sohoula","Value","Debts","Zain (debts)"],
@@ -208,12 +208,13 @@ async function submitEntry(){
 
   try{
     // mode no-cors — Apps Script يقبل الـ POST
-    await fetch(URL,{
+    const res = await fetch(URL, {
       method:'POST',
-      mode:'no-cors',
-      headers:{'Content-Type':'application/json'},
+      headers:{'Content-Type':'text/plain'},
       body: JSON.stringify({category:cat, subcategory:subcat, amount:amt, date, note})
     });
+    const json = await res.json();
+    if(json.status !== 'ok') throw new Error(json.message || 'Unknown error');
 
     const month = parseInt(date.split('-')[1]);
     conf.innerHTML = `✓ Saved!<br><b>${amt.toLocaleString()} EGP</b> → <b>${cat}</b> / ${subcat}<br>${MONTHS[month]} Actual updated`;
