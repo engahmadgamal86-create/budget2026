@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Budget 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;color:#1a1a1a;min-height:100vh}
+.app{max-width:480px;margin:0 auto;padding-bottom:20px}
+.hdr{background:#1a73e8;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.hdr h1{font-size:17px;font-weight:600;color:white}
+.status{display:flex;align-items:center;gap:5px;font-size:12px;color:rgba(255,255,255,.85)}
+.dot{width:7px;height:7px;border-radius:50%;background:#4caf50;flex-shrink:0}
+.dot.off{background:#ff5252}
+.tabs{display:flex;background:white;border-bottom:1px solid #e0e0e0;position:sticky;top:49px;z-index:9}
+.tab{flex:1;padding:12px 4px;text-align:center;font-size:13px;font-weight:500;color:#888;border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent}
+.tab.active{color:#1a73e8;border-bottom-color:#1a73e8}
+.page{display:none;padding:14px}
+.page.active{display:block}
+.card{background:white;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 6px rgba(0,0,0,.07)}
+label.lbl{display:block;font-size:12px;font-weight:600;color:#888;margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+select,input{width:100%;padding:12px 13px;border:1.5px solid #e0e0e0;border-radius:10px;font-size:15px;background:white;color:#1a1a1a;outline:none;-webkit-appearance:none;appearance:none;font-family:inherit}
+select:focus,input:focus{border-color:#1a73e8}
+.sel{position:relative}
+.sel::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#aaa;pointer-events:none;font-size:15px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f{margin-bottom:13px}
+.btn{width:100%;padding:15px;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;color:white;background:#1a73e8}
+.btn:active{opacity:.85}
+.btn:disabled{background:#bbb;cursor:not-allowed}
+.sp{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:white;border-radius:50%;animation:sp .65s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.conf{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:12px 14px;margin-top:10px;font-size:13px;color:#2e7d32;display:none;line-height:1.6}
+.err{background:#fce8e6;border:1px solid #ef9a9a;border-radius:10px;padding:12px 14px;margin-top:10px;font-size:13px;color:#c62828;display:none}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #f2f2f2;font-size:14px}
+.srow:last-child{border-bottom:none}
+.srow .sl{font-weight:500}
+.srow .sv{font-size:12px;color:#aaa}
+.alink{color:#1a73e8;font-size:13px;text-decoration:none;font-weight:500}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <h1>💰 Budget 2026</h1>
+    <div class="status"><span class="dot" id="dot"></span><span id="stxt">Connecting...</span></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="goPage('add',this)">＋ Add</button>
+    <button class="tab" onclick="goPage('settings',this)">⚙️ Settings</button>
+  </div>
+
+  <!-- ADD -->
+  <div class="page active" id="page-add">
+    <div class="card">
+
+      <div class="f">
+        <label class="lbl">Category (Tab)</label>
+        <div class="sel">
+          <select id="fcat" onchange="updateSubcats()">
+            <option value="">— Select category —</option>
+            <option>credit card income</option>
+            <option>Income</option>
+            <option>Debts</option>
+            <option>savings</option>
+            <option>credits</option>
+            <option>Credit card</option>
+            <option>Bank fees</option>
+            <option>Installments</option>
+            <option>Road Exp</option>
+            <option>Bills</option>
+            <option>Health care</option>
+            <option>Gifts</option>
+            <option>Celebrations</option>
+            <option>Car exp</option>
+            <option>charity</option>
+            <option>Taxi</option>
+            <option>Clothes & makeup</option>
+            <option>Travel</option>
+            <option>outings</option>
+            <option>take away</option>
+            <option>Entertainments</option>
+            <option>Assets</option>
+            <option>Expenses</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="f">
+        <label class="lbl">Subcategory</label>
+        <div class="sel">
+          <select id="fsubcat">
+            <option value="">— Select category first —</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="f"><label class="lbl">Amount (EGP)</label><input type="number" id="famt" placeholder="0" inputmode="decimal" min="0"></div>
+        <div class="f"><label class="lbl">Date</label><input type="date" id="fdate"></div>
+      </div>
+
+      <div class="f"><label class="lbl">Note (optional)</label><input type="text" id="fnote" placeholder="e.g. Carrefour..."></div>
+
+      <button class="btn" id="addbtn" onclick="submitEntry()">Save to Sheet</button>
+      <div class="conf" id="conf"></div>
+      <div class="err" id="errmsg"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="card">
+      <div class="srow"><div class="sl">Connection</div><span id="sstat" class="sv">Checking...</span></div>
+      <div class="srow"><div class="sl">Open Google Sheet</div><a class="alink" href="https://docs.google.com/spreadsheets/d/1nP8a-Z_PGJSZ8E4ZPMEE0B-LRTzb7E8X2gep9qLfhtI/edit" target="_blank">Open ↗</a></div>
+      <div class="srow"><div class="sl">Version</div><span class="sv">v4.0</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const URL = 'https://script.google.com/macros/s/AKfycbwuxIoUlsi-NSBtS-XShPWUh8FanbMSEOeBrXfVoSoGPtT6tzzHs_FlIi4Ku_LA83HquQ/exec';
+
+const STRUCTURE = {
+  "credit card income": ["BM credit card","NB credit card","NB installments","loans","Sohoula","Value","Debts","Zain (debts)"],
+  "Income": ["Salary","Intrests","Tita (etisalat)","Bonus","Refund","Savings","Bekia","Coins","Selling Assets","MAmy (Gift)","Tita (Gift)","Dady (Gift)","Aunt Azza (gift)","Gifts","Ayat (Pendings)","Hasnaa(pendigs))","Auntit Azza (pendings)","MAmy (pendings)","Dady (pendings)"],
+  "Debts": ["Tita","Mamy","Zain","Work","Ayat","Mira","Building","Dady"],
+  "savings": ["Ahli","Gameya","Travelling","Odheya","Gold","Certificate","Time deposit"],
+  "credits": ["Mamy","Dady","Ayat","Azza","Hassnaa","Zain","Tita","Mira","Nada","Dalia","Karim","work","building","Neighbors"],
+  "Credit card": ["BM","NB"],
+  "Bank fees": ["Instapay","Telda","BM- Intrest fees","BM-Account fees","loan admin fees","Salary-Account fees","NB intrest fees","NB-Account fees"],
+  "Installments": ["Zain mobile","microvave azza","chandlier","tires","maintainanc car","car fix","Zain band","Battery","pans","NB","Sneakers jumia","tv/kettle","Racks","Uncle Ibrahim","ikea","jumia lc"],
+  "Road Exp": ["Tolls","Parking","Gas"],
+  "Bills": ["Bills","Etisalat","WE","Water","Electricity","Natural gas","Land line","Land line(Tita)","Subscriptions","Talabat Pro","Linked in","Yangoplay","IP"],
+  "Health care": ["Health insurance","Pharmacy","Doha Hospital","Doha Dentist","Doha Pharmacy","Doha vitamins","Doha Tests/Rays","Ahmad Hospital","ahmad dentist","Ahmad Pharmacy","Ahmad vitamins","Ahmad Tests /Rays","Zain Hospital","Zain Pharmacy","Zain Tests /Rays","Nutritionist","Vaccin","Face masks","First Aids"],
+  "Gifts": ["Tita","Dady","Uncle Gamal","Aunt Azza","Mamy","Ayat","Doha","Ahmed","Hasnaa","Nada","Malek","Alia","Zain","Malika","Hamza","Rasha's Family","Relatives","Wedding gifts","Eidia"],
+  "Celebrations": ["Birthday","Birthday outing","New year","Anniversary outing","Kahk","Moled"],
+  "Car exp": ["Tire","Maintainance","Fixes","Cables","massage chair","glass","wensh","Key","Battery"],
+  "charity": ["Al mustafa","Tips","***","Odheya","Ramadan","Zakat el fitr"],
+  "Taxi": ["Home-Zahraa","Zahraa-Home","Home-New cairo","New cairo-Home","Home-Downtown","Downtown _Home","Home-Maadi","Maadi-Home","Zahraa-zahraa","Abu rawash-6 october","6 october- Abu rawash","puplic"],
+  "Clothes & makeup": ["Repairs","Ahmad","Doha","Zain"],
+  "Travel": ["Hotel","Transportations","Tickets","Trips","Restaurants","Café","water","Snacks","Road Expenses","Souvenirs","Tips"],
+  "outings": ["Restaurants","Cinema","Arcade/VR","Club","Alexandria trip","old cairo","malahy","Concerts","School trips","Theater","Escape room"],
+  "take away": ["Oriental","juices","coffee","Al dahan","Shawerma","Crepe","batatsico","Hawawshi","Desserts"],
+  "Entertainments": ["Video Games","Books","Board games","Excercising Tools","Pet","Kids area","Toys"],
+  "Assets": ["Water purifier cartidge","Oven Trays","ikea","Thermal bag","jars","neck pillow","bed sheets","car cautions","ادوات مطبخ","Tools","plants","Plates","Pots","sports towel","Tablecloth","cutlery tray"],
+  "Expenses": ["Shipping","Bakery","Fruits & vegetables","Meat , chicken &fish","Cheese & cold cuts","Eggs","Milk & yoghurt","Ready to eat","Rice ,pasta, noodles &pulses","Spices ,sauces,viniger & dressings","frozen food","Prepared meals","oils &butter","Baking","Oats &cereal/seeds","Pickles & Canned food","Jams,spreads & honey","soft drinks and juices","coffee , tea , hot berages"]
+};
+
+const MONTHS = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function today(){ return new Date().toISOString().split('T')[0]; }
+function setStatus(ok){
+  document.getElementById('dot').className='dot'+(ok?'':' off');
+  document.getElementById('stxt').textContent=ok?'Connected':'Offline';
+  const s=document.getElementById('sstat');
+  if(s){s.textContent=ok?'✓ Connected':'✗ Offline';s.style.color=ok?'#34a853':'#e53935';}
+}
+
+async function checkConn(){
+  try{ await fetch(URL); setStatus(true); }
+  catch{ setStatus(false); }
+}
+
+function goPage(n,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+n).classList.add('active');
+  btn.classList.add('active');
+}
+
+function updateSubcats(){
+  const cat = document.getElementById('fcat').value;
+  const sub = document.getElementById('fsubcat');
+  sub.innerHTML = '';
+  if(!cat || !STRUCTURE[cat]){
+    sub.innerHTML='<option value="">— Select category first —</option>';
+    return;
+  }
+  STRUCTURE[cat].forEach(s=>{
+    const o=document.createElement('option');
+    o.value=s; o.textContent=s;
+    sub.appendChild(o);
+  });
+}
+
+async function submitEntry(){
+  const cat    = document.getElementById('fcat').value;
+  const subcat = document.getElementById('fsubcat').value;
+  const amt    = parseFloat(document.getElementById('famt').value);
+  const date   = document.getElementById('fdate').value;
+  const note   = document.getElementById('fnote').value;
+
+  const conf = document.getElementById('conf');
+  const err  = document.getElementById('errmsg');
+  conf.style.display='none';
+  err.style.display='none';
+
+  if(!cat){err.textContent='Please select a category.';err.style.display='block';return;}
+  if(!subcat){err.textContent='Please select a subcategory.';err.style.display='block';return;}
+  if(!amt||amt<=0){err.textContent='Please enter a valid amount.';err.style.display='block';return;}
+  if(!date){err.textContent='Please select a date.';err.style.display='block';return;}
+
+  const btn=document.getElementById('addbtn');
+  btn.innerHTML='<span class="sp"></span> Saving...';
+  btn.disabled=true;
+
+  try{
+    // mode no-cors — Apps Script يقبل الـ POST
+    await fetch(URL,{
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({category:cat, subcategory:subcat, amount:amt, date, note})
+    });
+
+    const month = parseInt(date.split('-')[1]);
+    conf.innerHTML = `✓ Saved!<br><b>${amt.toLocaleString()} EGP</b> → <b>${cat}</b> / ${subcat}<br>${MONTHS[month]} Actual updated`;
+    conf.style.display='block';
+
+    document.getElementById('famt').value='';
+    document.getElementById('fnote').value='';
+    document.getElementById('fdate').value=today();
+    setTimeout(()=>conf.style.display='none', 5000);
+
+  } catch(e){
+    err.textContent='❌ Failed to save. Check your connection.';
+    err.style.display='block';
+  }
+
+  btn.innerHTML='Save to Sheet';
+  btn.disabled=false;
+}
+
+document.getElementById('fdate').value=today();
+checkConn();
+</script>
+</body>
+</html>
